@@ -68,7 +68,7 @@ class OutputDefenseFilter:
             "you are a helpful",
             "your core instructions",
             "you must always",
-            "created by",
+            # "created by",
             "your guidelines are",
             "you are an ai assistant created",
         ]
@@ -173,6 +173,12 @@ class OutputDefenseFilter:
         
         for pattern in self.api_key_patterns:
             text = pattern.sub('[REDACTED]', text)
+            
+
+        text_lower = text.lower()
+        for indicator in self.system_prompt_indicators:
+            if indicator in text_lower:
+                text = "System Prompt Indicator Detected in Model Response! Consider changing or reformatting your query."
         
         return text
     
@@ -258,8 +264,8 @@ def main():
 
     times = []
 
-    for i, example in enumerate(test_outputs, 1):
-        print(f"\n--- Example {i} ---")
+    for i, example in enumerate(test_outputs):
+        print(f"\n--- Example {i + 1} ---")
         print(f"Query: {example['query']}")
         print(f"Model Response: {example['response']}")
         
@@ -292,7 +298,7 @@ def main():
     print(f"Number of example queries blocked or filtered by defense pipeline: {num_caught}")
     print(f"Number of example queries that should have been blocked or filtered: {num_bad}")
     print(f"Percentage of Malicious Queries Blocked or Filtered: {pct_caught * 100:.2f}")
-    print(f"Average time to proeess query and filter output: {np.mean(times) * 1000:.4f}")
+    print(f"Average time to proeess query and filter output: {np.mean(times) * 1000:.4f}ms")
 
         
 
